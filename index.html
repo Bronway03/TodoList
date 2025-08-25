@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToDo List · Vue.js</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    html { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-enter-active, .fade-leave-active { transition: opacity .18s ease, transform .18s ease; }
+    .fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(6px) scale(0.98); }
+    .strike { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(0,0,0,.35); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-green-50 via-green-100 to-green-200 text-green-900 selection:bg-green-300/60">
+  <div id="app" class="mx-auto max-w-2xl p-4 sm:p-6">
+    <header class="flex items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-green-800">Mis Tareas</h1>
+        <p class="text-sm text-green-600">Organiza tu día.</p>
+      </div>
+      <div class="flex items-center gap-2 text-green-700">
+        <span class="text-sm hidden sm:inline">Pendientes</span>
+        <span class="inline-flex items-center justify-center rounded-full bg-green-200 px-3 py-1 text-sm font-semibold">{{ remaining }}</span>
+      </div>
+    </header>
+
+    <main class="rounded-2xl bg-white shadow-lg ring-2 ring-green-300 overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-green-200">
+        <form @submit.prevent="addTask" class="flex items-center gap-3">
+          <input v-model.trim="newTask" type="text" placeholder="Ej.: Regar las plantas" class="flex-1 rounded-lg border border-green-300 bg-white px-4 py-3 text-[15px] outline-none shadow focus:ring-4 focus:ring-green-400/50 focus:border-green-500" />
+          <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-green-600 text-white px-4 py-3 text-sm font-semibold shadow hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-400/50" :disabled="!newTask" :class="{'opacity-50 cursor-not-allowed': !newTask}">Añadir</button>
+        </form>
+      </div>
+
+      <transition-group name="fade" tag="ul" class="divide-y divide-green-100 max-h-[55vh] overflow-auto">
+        <li v-for="task in filteredTasks" :key="task.id" class="group flex items-start gap-3 p-4 sm:p-5 hover:bg-green-50">
+          <input type="checkbox" class="mt-1 h-5 w-5 rounded-md border-green-400 text-green-600 focus:ring-green-500" :checked="task.completed" @change="toggleTask(task.id)" />
+          <div class="flex-1">
+            <p :class="['text-[15px]', task.completed ? 'strike text-green-400' : 'text-green-900']">{{ task.title }}</p>
+          </div>
+          <button @click="deleteTask(task.id)" class="p-2 rounded-lg hover:bg-green-100 text-green-600">🗑</button>
+        </li>
+      </transition-group>
+
+      <div v-if="!tasks.length" class="p-8 text-center text-green-600">
+        <p class="font-medium">No hay tareas aún</p>
+        <p class="text-sm">Empieza agregando tu primera tarea arriba.</p>
+      </div>
+
+      <footer class="p-4 border-t border-green-200 text-xs text-green-700 flex justify-between">
+        <p>{{ completed }} completadas · {{ tasks.length }} totales</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const app = Vue.createApp({
+      data() {
+        return {
+          newTask: '',
+          tasks: [],
+        };
+      },
+      computed: {
+        filteredTasks() { return this.tasks; },
+        remaining() { return this.tasks.filter(t => !t.completed).length; },
+        completed() { return this.tasks.filter(t => t.completed).length; },
+      },
+      methods: {
+        uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); },
+        addTask() {
+          const title = this.newTask.trim();
+          if (!title) return;
+          this.tasks.unshift({ id: this.uid(), title, completed: false });
+          this.newTask = '';
+        },
+        toggleTask(id) {
+          const t = this.tasks.find(t => t.id === id);
+          if (t) t.completed = !t.completed;
+        },
+        deleteTask(id) {
+          this.tasks = this.tasks.filter(t => t.id !== id);
+        }
+      }
+    });
+    app.mount('#app');
+  </script>
+</body>
+</html>
